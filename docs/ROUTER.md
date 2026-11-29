@@ -24,5 +24,5 @@ Deployed from `main`; essays and new catalogue entries are drafts awaiting Alex'
 
 ## Never
 
-- No hard rules are recorded: the project has no tracked CLAUDE.md or AGENTS.md.
+- No hard rules are recorded: [AGENTS.md](../AGENTS.md) only points here, and CLAUDE.md is untracked.
 - Design prohibitions (colour, layout) are stated in [DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md).

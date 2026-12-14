@@ -16,6 +16,26 @@ export const getStaticPaths: GetStaticPaths = () =>
   claims.catalogue.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 
 const { entry } = Astro.props;
+
+const claimNums = new Map<string, number>();
+entry.claims.forEach((c, i) => claimNums.set(c.id, i + 1));
+
+type Seg = { text: string } | { ref: number };
+function segments(prose: string): Seg[] {
+  const out: Seg[] = [];
+  let last = 0;
+  for (const m of prose.matchAll(/\[\^([\w-]+)\]/g)) {
+    out.push({ text: prose.slice(last, m.index) });
+    const num = claimNums.get(m[1]!);
+    if (num === undefined) throw new Error(`claims gate: unresolvable noteref ${m[0]} — build fails`);
+    out.push({ ref: num });
+    last = m.index! + m[0].length;
+  }
+  out.push({ text: prose.slice(last) });
+  return out;
+}
+
+const proseSegs = segments(entry.prose.trimEnd());
 ---
 
 <Writing title={entry.name} description={entry.blurb} ogType="article">
@@ -29,7 +49,11 @@ const { entry } = Astro.props;
 
     <div class="body-grid">
       <div class="prose">
-        <p>{entry.prose.trimEnd()}</p>
+        <p>
+          {proseSegs.map((s) =>
+            "ref" in s ? <sup class="noteref">{s.ref}</sup> : <Fragment>{s.text}</Fragment>
+          )}
+        </p>
 
         {
           entry.not_yet.length > 0 && (
@@ -48,7 +72,7 @@ const { entry } = Astro.props;
         {
           entry.claims.map((c) => (
             <>
-              <span class="cite-mark">&#8627;</span> {c.text} &mdash;<br />
+              <span class="cite-mark">&#8627; {claimNums.get(c.id)}</span> {c.text} &mdash;<br />
               {c.verified && (
                 <>
                   <span class="verified">&#10003; verified</span> &mdash;<br />
@@ -102,5 +126,20 @@ const { entry } = Astro.props;
   .links {
     margin-top: 2rem;
     font-size: 0.85rem;
+  }
+
+  .margin-note .cite-mark {
+    color: var(--verify);
+  }
+
+  sup.noteref {
+    font-family: var(--mono);
+    font-size: 0.62em;
+    color: var(--verify);
+    margin-left: 1px;
+  }
+
+  .verified {
+    color: var(--verify);
   }
 </style>

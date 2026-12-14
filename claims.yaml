@@ -235,9 +235,92 @@ projects:
 # and may never be invented; a catalogue entry makes no structural claim, so
 # there is nothing to derive and nothing missing when no figure appears.
 catalogue:
+  - id: fathomline
+    name: Fathomline
+    meta_line: "ROBOT-POLICY (VLA) EVALUATION HARNESS · CLOPPER–PEARSON GATE · PYTHON"
+    source: open
+    draft: false
+    href: "https://github.com/adbarc92/fathomline"
+    href_label: "View the source"
+    tags: ["python", "lerobot", "statistics", "docker", "github-actions"]
+    date: 2026-12-13
+    blurb: "A deterministic robot-policy (VLA) evaluation harness with Clopper–Pearson CI gating, D10 out-of-envelope monitors, and pinned CPU reproduction."
+    prose: |
+      Ten successes in ten trials shows only that a policy's true success rate
+      is probably above about 69%. Fathomline is a deterministic evaluation
+      harness for learned robot policies (VLAs) built on that arithmetic: a
+      policy passes CI only when the Clopper–Pearson lower confidence bound
+      clears a declared threshold, the run reaches a declared minimum episode
+      count, and none of the D10 runtime out-of-envelope monitors flag it.
+      Sweeps run under pinned CPU thread and instruction-set constraints so a
+      persisted run directory can be verified bit for bit with reproduce.[^harness]
+    claims:
+      - id: harness
+        text: "statistical CI gate, D10 monitors, and pinned CPU reproduce"
+        evidence:
+          url: "https://github.com/adbarc92/fathomline"
+          label: "github — fathomline"
+        verified: false # flip once the link has been checked by hand
+    not_yet:
+      - "Simulation only (SmolVLA on LIBERO inside a Linux container); no claim about hardware."
+      - "Live cross-host container reproduction awaits registry write permission."
+
+  - id: own-ground
+    name: Own Ground
+    meta_line: "PRIVACY-FIRST AI CONSULTING & DEPLOYMENT · REGULATED PROFESSIONAL FIRMS"
+    source: closed
+    draft: false
+    href: "https://ownground.ai"
+    href_label: "Visit ownground.ai"
+    tags: ["local-ai", "consulting", "on-premises", "deployment", "training"]
+    date: 2026-12-01
+    blurb: "Privacy-first AI consulting and on-premises deployment for regulated professional firms."
+    prose: |
+      Regulated professional firms face a practical obstacle before any model
+      question arises: client records cannot simply be pasted into a third-party
+      chat window and forgotten. Own Ground is a privacy-first AI consulting and
+      deployment practice built around that constraint — installing models on
+      hardware a firm owns, training staff on concrete workflows, and keeping
+      client material under the firm's own control.[^practice]
+    claims:
+      - id: practice
+        text: "public practice and scope"
+        evidence:
+          url: "https://ownground.ai"
+          label: "ownground.ai"
+        verified: false # flip once the link has been checked by hand
+    not_yet:
+      - "Client engagements and internal tooling are private; the public site states the practice and scope."
+
+  - id: tenzy
+    name: Tenzy
+    meta_line: "2D STUDY MATRIX APP · FSRS SPACED REPETITION · IOS · ANDROID · WEB"
+    source: closed
+    draft: false
+    href: "https://tenzy.app"
+    href_label: "Open Tenzy"
+    tags: ["react-native", "expo", "typescript", "fsrs", "convex", "ios", "android", "web"]
+    date: 2026-09-27
+    blurb: "A cross-platform 2D study matrix app with FSRS spaced repetition on iOS, Android, and the web."
+    prose: |
+      Flashcards cut a subject into single facts and throw away the table the
+      facts came from. Tenzy keeps the table: a study guide is a two-dimensional
+      matrix, terms down the side and attributes across the top, studied across
+      multiple modes with FSRS spaced repetition behind the review. Built as one
+      cross-platform product, it runs on iOS, Android, and the web.[^shipped]
+    claims:
+      - id: shipped
+        text: "live on iOS, Android, and the web"
+        evidence:
+          url: "https://tenzy.app"
+          label: "tenzy.app — iOS, Android, Web"
+        verified: false # flip once the link has been checked by hand
+    not_yet:
+      - "The source is closed. The live product is the public evidence."
+
   - id: hexy
     name: Hexy
-    meta_line: "HEX MAP MAKER FOR TABLETOP RPGS · WINDOWS · MACOS · LINUX"
+    meta_line: "HEX MAP MAKER FOR TABLETOP RPGS · TAURI 2 · SVELTEKIT 5 · PIXIJS 8"
     source: closed
     draft: false
     href: "https://redgalt.itch.io/hexy"
@@ -250,17 +333,18 @@ catalogue:
       problem: the map the referee needs and the map the players may see are not
       the same map, and at a physical table the difference is managed with paper
       cutouts and a good memory. Virtual tabletops solve it by moving everyone
-      online, which is a different evening. Hexy takes the third position — the
-      players are in the room — and mirrors the revealed map to a second screen
-      as the referee draws, with fog of war covering everything not yet found.
-      It is a finished product with a price on it rather than a demonstration,
-      built and shipped alone.[^shipped]
+      online, which is a different evening. Hexy is built for the table — a
+      cross-platform desktop app in Tauri 2, SvelteKit 5, and PixiJS 8 whose
+      Display mode mirrors the map live to a second screen, with per-hex fog of
+      war covering everything not yet found. Built and shipped solo for Windows,
+      signed and notarized macOS, and Linux, alongside a free browser demo of
+      the full editor.[^shipped]
     claims:
       - id: shipped
-        text: "shipped, priced, three platforms"
+        text: "shipped, priced, desktop + free browser demo"
         evidence:
           url: "https://redgalt.itch.io/hexy"
-          label: "itch.io — Hexy, Windows/macOS/Linux"
+          label: "itch.io — Hexy, Windows/macOS/Linux + web demo"
         verified: false # flip once the link has been checked by hand; the evidence is a public page
     not_yet:
       - "The source is closed. The storefront is the whole of the public evidence, and nothing here invites inspection of the code."

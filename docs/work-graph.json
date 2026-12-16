@@ -1,0 +1,481 @@
+{
+  "repo": "adbarc92/portfolio-treatise",
+  "roadmap": "docs/ROADMAP.md",
+  "built_from": "725e4db",
+  "updated": "2026-12-15",
+  "constraints": [
+    {
+      "id": "K1",
+      "rule": "A merge to main deploys live to alexanderdbarclay.com (build-gate-deploy pushes to adbarc92.github.io). Agents open PRs and never merge. Flipping a post or catalogue entry to draft: false publishes it, so that task is undo: hard and must hard-depend on G-PUBLISH.",
+      "learned_from": "docs/STATUS.md, Deployment: CI has deployed every merge to main since 2026-09-07 (.github/workflows/deploy.yml)."
+    },
+    {
+      "id": "K2",
+      "rule": "Every HTML/CSS change passes node scripts/style-gate.mjs over the built dist/. /writing/rss.xml guids stay pinned byte-for-byte to /writing/blog/<slug> (src/lib/feed.mjs, isPermaLink=\"false\"); a changed guid republishes the post to every subscriber.",
+      "learned_from": "#25 (style gate, after the same unstyled-class defect shipped three times in one day) and #14 (hub cutover: the feed is hand-built because @astrojs/rss cannot pin guids)."
+    },
+    {
+      "id": "K3",
+      "rule": "Run autonomous work in sibling worktrees branched off origin/main. Never touch the root checkout or other local branches; the root holds uncommitted Eidos review edits on docs/eidos-essay-gaps.",
+      "learned_from": "docs/STATUS.md, Local worktrees (2026-12-15)."
+    },
+    {
+      "id": "K4",
+      "rule": "The repo and every file in it are public. No private repo names, private scoring data, local-only files (CLAUDE.md, AGENT-PROMPT.md, docs/handoffs/) or non-public personal data in commits, PRs, posts or docs.",
+      "learned_from": "portfolio-treatise is the public source of alexanderdbarclay.com; #28 made the agent files local-only."
+    }
+  ],
+  "omitted": [
+    {
+      "item": "Plates-II-V",
+      "why": "Parked by the owner on 2026-09-08 until the upstream repos settle; only Halyard is drawn. Ask before starting; the findings are in Status-2026-12-15.md (2026-09-08 entry)."
+    },
+    {
+      "item": "PAT-Rotation",
+      "why": "Scheduled maintenance, not graph work. PAGES_DEPLOY_TOKEN is a fine-grained PAT set 2026-09-07 that expires by 2027-09-07; expiry fails the deploy as a 403 at clone or push, not at the 'not set' guard."
+    },
+    {
+      "item": "Political-Essays",
+      "why": "The price of the ticket and The ladder problem stay draft: true pending the owner's voice pass and a source for every figure. They are not part of D-ESSAYS."
+    },
+    {
+      "item": "Claims-Render-Gate",
+      "why": "The rendered-page claims gate (the fourth gate originally specified) is not scheduled. The link gate comes first, and src/lib/claims.ts already validates claims.yaml at build."
+    },
+    {
+      "item": "Prune-Worktree",
+      "why": "Pruning the local feat/shipped-projects worktree (zero diff, squash-merged as #42) is local housekeeping with no repo change."
+    },
+    {
+      "item": "T-STATUS",
+      "why": "Done in #43 (725e4db): the 50 KB history was archived to Status-2026-12-15.md and STATUS.md trimmed under 6 KB."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "T-LINK",
+      "kind": "task",
+      "title": "Build an automated external link gate",
+      "status": "todo",
+      "size": "M",
+      "deps": [],
+      "writes": [
+        "scripts/link-gate.mjs",
+        "scripts/link-gate.test.mjs",
+        "package.json"
+      ],
+      "done_when": "scripts/link-gate.mjs collects every external URL in content/**/*.md and claims.yaml, checks each, and exits 1 on a dead one; hosts that block bots are listed in the script with a reason and reported as skipped, never as passed. --selftest runs offline, in the pattern of content-gate and style-gate, and fails red on a planted broken URL. scripts/link-gate.test.mjs needs no network and is collected by npm test's existing glob; package.json gains a links script. PR open against main, not merged.",
+      "verify": "npm test && node scripts/link-gate.mjs --selftest",
+      "undo": "cheap",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "autonomous"
+    },
+    {
+      "id": "T-README",
+      "kind": "task",
+      "title": "Write the public top-level README.md",
+      "status": "todo",
+      "size": "S",
+      "deps": [],
+      "writes": [
+        "README.md"
+      ],
+      "done_when": "README.md explains: the Astro static site serving alexanderdbarclay.com (the treatise at / and the essays under /writing/); the zero-React /writing/ hub; the gates (claims gate in src/lib/claims.ts, scripts/content-gate.mjs, scripts/style-gate.mjs) and what each fails on; the local commands (npm run dev, build, preview, test, deploy); and that a merge to main deploys. Nothing from local-only files and no private repo names (K4). PR open, not merged.",
+      "verify": "npm test && npm run build",
+      "undo": "cheap",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "autonomous"
+    },
+    {
+      "id": "D-AUTHOR",
+      "kind": "decision",
+      "title": "Keep /writing/about as its own page, or fold it into /#author",
+      "status": "todo",
+      "requires_gate": [
+        "human-taste"
+      ],
+      "deps": [],
+      "writes": [],
+      "open": [
+        "/writing/about and the root's VI. The Author say much the same thing, and the page foot links both: 'About the author' to /writing/about, 'Correspondence' to /#author.",
+        "/writing/about lost its only heading in the #28 rewrite and still renders as a bare .page > .prose, not on the v2 body grid."
+      ],
+      "decision_card": {
+        "options": {
+          "A": "Keep /writing/about separate: restore its heading and port it to the v2 body grid (T-V2 does both). No URL changes.",
+          "B": "Fold it into /#author: /writing/about becomes a soft redirect page and the page foot drops 'About the author'. That is a follow-up in src/layouts/Writing.astro; T-V2 then ports only the Eidos pages."
+        },
+        "default": "A",
+        "blast_radius": "One page, plus the page-foot link on every /writing/* page. B retires a URL that /writing/sitemap.xml lists."
+      },
+      "done_when": "Option chosen and recorded on this node.",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "remote-decision"
+    },
+    {
+      "id": "D-PHASE-E",
+      "kind": "decision",
+      "title": "Approve Phase E: drop /writing/blog from /writing/sitemap.xml",
+      "status": "todo",
+      "deps": [],
+      "writes": [],
+      "open": [
+        "The redirect pages for /writing/blog and /writing/blog/<slug> have been live since the hub cutover (#14, late August 2026), about three and a half months. The hub design's risk 1 wanted them indexed before the sitemap stops naming the old URLs.",
+        "Is a Search Console or site: check wanted first, or is the time live enough?"
+      ],
+      "decision_card": {
+        "options": {
+          "A": "Drop /writing/blog from /writing/sitemap.xml now (T-SITEMAP). Redirect pages and RSS guids stay exactly as they are.",
+          "B": "Keep listing it until Search Console shows the /writing/<slug> URLs indexed; T-SITEMAP waits."
+        },
+        "default": "A",
+        "blast_radius": "One line of /writing/sitemap.xml, seen only by crawlers. Restoring the line undoes it."
+      },
+      "done_when": "Option chosen and recorded on this node.",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "remote-decision"
+    },
+    {
+      "id": "D-ESSAYS",
+      "kind": "decision",
+      "title": "Batch-approve which drafts clear for publishing",
+      "status": "todo",
+      "requires_gate": [
+        "human-taste"
+      ],
+      "deps": [],
+      "writes": [],
+      "open": [
+        "Which of the eight shipped-item drafts read clean: Tenzy, Hexy, Halyard, Command-Center, AppForge, Seven Deaths of the Meadow, reqdrive, ContextCurator?",
+        "Do the Eidos review edits (uncommitted on the root checkout's docs/eidos-essay-gaps) and the Poiesis draft clear, read against the Forms design note?",
+        "Keep the drafted frontmatter dates (2026-10-28 and so on) or re-date to the publish day? Slugs drop the date, so URLs are unaffected either way.",
+        "Do AppForge and Seven Deaths go live with their catalogue entries (T-VERIFY-CAT) or ahead of them?"
+      ],
+      "decision_card": {
+        "options": {
+          "A": "Approve post by post: what reads clean goes to G-PUBLISH now; the rest stay draft: true with a note on what blocks each.",
+          "B": "Hold everything until the Fathomline and mcp-browser-bridge rewrites land, then publish all of them in one batch."
+        },
+        "default": "A",
+        "blast_radius": "Which posts go live. No file changes until G-PUBLISH signs off and T-PROMOTE runs."
+      },
+      "done_when": "An explicit list of approved posts (and whether the Eidos edits are in) is recorded on this node.",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "remote-decision"
+    },
+    {
+      "id": "T-VERIFY-CAT",
+      "kind": "task",
+      "title": "Hand-verify catalogue links, stage AppForge and Seven Deaths, inspect pages in a browser",
+      "status": "todo",
+      "size": "S",
+      "requires_gate": [
+        "web-ui",
+        "human-taste"
+      ],
+      "deps": [],
+      "writes": [
+        "claims.yaml",
+        "docs/drafts/catalogue-additions.yaml"
+      ],
+      "done_when": "Each of the 16 verified: false claims in claims.yaml opened by hand, and verified: true set only where the link resolves and supports the claim. AppForge and Seven Deaths moved from docs/drafts/catalogue-additions.yaml under catalogue: in claims.yaml with draft: false, their links checked the same way. /writing/about (missing heading) and the spacing above the page foot looked at in a browser, findings noted on the PR. PR open, NOT merged: merging publishes the two entries (K1), so the merge rides with T-PROMOTE.",
+      "verify": "npm test && npm run build && node scripts/content-gate.mjs && node scripts/style-gate.mjs",
+      "undo": "wide",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "computer-only"
+    },
+    {
+      "id": "EXT-FATHOM",
+      "kind": "external",
+      "title": "Fathomline G0.1 published",
+      "status": "todo",
+      "deps": [],
+      "writes": [],
+      "done_when": "adbarc92/fathomline carries a G0.1 release tag and its first published result.",
+      "verify": "The G0.1 tag shows on github.com/adbarc92/fathomline and the result is linked from it.",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "waiting"
+    },
+    {
+      "id": "EXT-MCP",
+      "kind": "external",
+      "title": "mcp-browser-bridge v1.2.3 released",
+      "status": "todo",
+      "deps": [],
+      "writes": [],
+      "done_when": "mcp-browser-bridge#20 merged and v1.2.3 released.",
+      "verify": "A v1.2.3 tag shows on github.com/adbarc92/mcp-browser-bridge.",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "waiting"
+    },
+    {
+      "id": "T-V2",
+      "kind": "task",
+      "title": "Port the Eidos document pages and /writing/about to the v2 body grid",
+      "status": "todo",
+      "size": "M",
+      "deps": [
+        {
+          "on": "D-AUTHOR",
+          "hard": true,
+          "why": "Under A this ports /writing/about too; under B that page is retired and only the Eidos pages are ported."
+        }
+      ],
+      "writes": [
+        "src/pages/writing/eidos/",
+        "src/pages/writing/about.astro",
+        "src/styles/"
+      ],
+      "done_when": "The Eidos document pages (/writing/eidos/<slug>) and, under D-AUTHOR option A, /writing/about render on the body grid the essay pages use (article.entry, .entry-head, .body-grid, .margin-note) in place of the sidebar layout and the bare .page > .prose. /writing/about has its heading back. No background added, no <script> added, RSS guids unchanged. PR open, not merged.",
+      "verify": "npm test && npm run build && node scripts/style-gate.mjs && fresh-context review",
+      "undo": "wide",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "autonomous"
+    },
+    {
+      "id": "T-SITEMAP",
+      "kind": "task",
+      "title": "Phase E: drop /writing/blog from /writing/sitemap.xml",
+      "status": "todo",
+      "size": "S",
+      "deps": [
+        {
+          "on": "D-PHASE-E",
+          "hard": true,
+          "why": "Runs only if the owner picks option A."
+        }
+      ],
+      "writes": [
+        "src/pages/writing/sitemap.xml.ts",
+        "src/lib/"
+      ],
+      "done_when": "/writing/sitemap.xml no longer lists /writing/blog; every other entry and its order are unchanged. The path list moves into a src/lib/ helper with a node:test that pins the absence. The /writing/blog and /writing/blog/<slug> redirect pages still build, /writing/rss.xml guids are byte-identical to main (src/lib/feed.test.mjs green), and the 'Phase E's job' comment in sitemap.xml.ts is updated. PR open, not merged.",
+      "verify": "npm test && npm run build",
+      "undo": "cheap",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "autonomous"
+    },
+    {
+      "id": "T-FATHOM-POST",
+      "kind": "task",
+      "title": "Rewrite the Fathomline draft against the shipped G0.1",
+      "status": "todo",
+      "size": "S",
+      "deps": [
+        {
+          "on": "EXT-FATHOM",
+          "hard": true,
+          "why": "The draft's numbers predate the fixture change; there is nothing true to write until G0.1 ships."
+        }
+      ],
+      "writes": [
+        "content/blog/2026-11-09-fathomline-ten-out-of-ten-is-not-enough.md"
+      ],
+      "done_when": "Every figure in the post matches the published G0.1 result, each claim links to the tagged release or the result, and draft: true is kept. PR open, not merged.",
+      "verify": "npm test && npm run build",
+      "undo": "cheap",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "autonomous"
+    },
+    {
+      "id": "T-MCP-POST",
+      "kind": "task",
+      "title": "Update the mcp-browser-bridge draft for v1.2.3",
+      "status": "todo",
+      "size": "S",
+      "deps": [
+        {
+          "on": "EXT-MCP",
+          "hard": true,
+          "why": "The origin-check and 'no gated release yet' lines can only be rewritten against a released 1.2.3."
+        }
+      ],
+      "writes": [
+        "content/blog/2026-10-28-mcp-browser-bridge-eleven-tools-and-no-more.md"
+      ],
+      "done_when": "The origin-check paragraph and the 'no gated release yet' line describe v1.2.3 as released, version references say 1.2.3, links pin to the v1.2.3 tag, and draft: true is kept. PR open, not merged.",
+      "verify": "npm test && npm run build",
+      "undo": "cheap",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "autonomous"
+    },
+    {
+      "id": "G-PUBLISH",
+      "kind": "gate",
+      "title": "Owner signs off the PR that flips draft: false",
+      "status": "todo",
+      "requires_gate": [
+        "human-taste"
+      ],
+      "deps": [
+        {
+          "on": "D-ESSAYS",
+          "hard": true,
+          "why": "The gate signs off exactly the list D-ESSAYS approved."
+        }
+      ],
+      "writes": [
+        "outside:alexanderdbarclay-com-publish"
+      ],
+      "open": [
+        "The exact list of posts to flip, from D-ESSAYS.",
+        "Whether the T-VERIFY-CAT catalogue PR (AppForge, Seven Deaths) merges in the same deploy."
+      ],
+      "decision_card": {
+        "options": {
+          "A": "Sign off: T-PROMOTE flips draft: false on the approved list and merges; the site deploys on merge.",
+          "B": "Hold: nothing merges and every post stays draft: true."
+        },
+        "default": "A",
+        "blast_radius": "live-site"
+      },
+      "done_when": "Sign-off recorded with the final list of files to flip.",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "remote-decision"
+    },
+    {
+      "id": "T-PROMOTE",
+      "kind": "task",
+      "title": "Flip draft: false on the approved posts, merge, verify live",
+      "status": "todo",
+      "size": "S",
+      "tier": "cheap",
+      "requires_gate": [
+        "prod-deploy",
+        "web-ui"
+      ],
+      "deps": [
+        {
+          "on": "G-PUBLISH",
+          "hard": true,
+          "why": "K1: flipping draft: false and merging publishes to the live site."
+        },
+        {
+          "on": "T-VERIFY-CAT",
+          "hard": false,
+          "why": "AppForge and Seven Deaths should go live with their catalogue entries; merge that PR in the same deploy if it is ready. Never blocks."
+        },
+        {
+          "on": "T-FATHOM-POST",
+          "hard": false,
+          "why": "Not blocking. This task writes only the posts ready today; the rewritten Fathomline post goes in a follow-up promotion once it lands and is read."
+        },
+        {
+          "on": "T-MCP-POST",
+          "hard": false,
+          "why": "Not blocking. As for T-FATHOM-POST: the updated mcp-browser-bridge post goes in a follow-up promotion."
+        }
+      ],
+      "writes": [
+        "content/blog/2026-10-28-tenzy-study-guides-with-two-axes.md",
+        "content/blog/2026-10-28-hexy-a-hex-map-for-the-table.md",
+        "content/blog/2026-10-28-halyard-a-release-is-a-state-machine.md",
+        "content/blog/2026-10-28-command-center-agents-are-an-operations-problem.md",
+        "content/blog/2026-10-28-appforge-workers-that-never-collide.md",
+        "content/blog/2026-10-28-seven-deaths-of-the-meadow.md",
+        "content/blog/2026-10-28-reqdrive-a-draft-until-it-earns-otherwise.md",
+        "content/blog/2026-11-23-context-curator-the-eval-that-deleted-my-feature.md",
+        "content/blog/2026-08-10-eidos-an-architecture-for-cheap-code.md",
+        "content/blog/2026-10-07-poiesis-a-workflow-for-cheap-makers.md",
+        "outside:live-blog-promotion"
+      ],
+      "done_when": "On a branch off origin/main, draft: false is set on exactly the files G-PUBLISH signed off, and the Eidos edits are committed by the owner if approved. Merged to main and the deploy is green. Every promoted /writing/<slug> returns 200 live, /writing/rss.xml lists them, and every pre-existing guid is byte-identical to the pre-merge feed.",
+      "verify": "Before merge: npm test && npm run build && node scripts/content-gate.mjs && node scripts/style-gate.mjs. After deploy: each promoted URL returns 200, and the live /writing/rss.xml guids diff clean against a pre-merge copy except for the added items.",
+      "undo": "hard",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "computer-only"
+    },
+    {
+      "id": "D-ANNOUNCE",
+      "kind": "decision",
+      "title": "Settle where the site is announced, and how it is sequenced with the Eidos essay",
+      "status": "todo",
+      "requires_gate": [
+        "human-taste"
+      ],
+      "deps": [
+        {
+          "on": "T-PROMOTE",
+          "hard": false,
+          "why": "Better to announce a site whose posts are live, but the site and the Eidos essay are live already, so this never blocks."
+        }
+      ],
+      "writes": [],
+      "open": [
+        "Where: LinkedIn only, or LinkedIn plus other platforms?",
+        "Sequencing: does the site announcement go out before, with, or after the Eidos essay post at /writing/eidos-an-architecture-for-cheap-code?"
+      ],
+      "decision_card": {
+        "options": {
+          "A": "Two posts: announce the site first, then post the Eidos essay on its own.",
+          "B": "One post: the site and the Eidos essay together."
+        },
+        "default": "A",
+        "blast_radius": "Public posts under the owner's name. Nothing on the site changes."
+      },
+      "done_when": "Platforms and order recorded on this node.",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "remote-decision"
+    },
+    {
+      "id": "G-SOCIAL",
+      "kind": "gate",
+      "title": "Approve the final social copy and the LinkedIn OG card preview",
+      "status": "todo",
+      "requires_gate": [
+        "external-send",
+        "web-ui"
+      ],
+      "deps": [
+        {
+          "on": "D-ANNOUNCE",
+          "hard": true,
+          "why": "The copy depends on the platforms and order D-ANNOUNCE settles."
+        }
+      ],
+      "writes": [],
+      "open": [
+        "Final copy for each post.",
+        "Does LinkedIn's Post Inspector show an acceptable card for / and the Eidos essay? og:image is still the single site-wide card in the pre-v2 palette."
+      ],
+      "decision_card": {
+        "options": {
+          "A": "Approve the copy and the card as previewed; T-ANNOUNCE posts.",
+          "B": "Hold: refresh the share card or the copy first; nothing is posted."
+        },
+        "default": "A",
+        "blast_radius": "Public posts under the owner's name. Deleting a post does not unsend it."
+      },
+      "done_when": "Approved copy and a Post Inspector preview recorded for each URL to be shared.",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "computer-only"
+    },
+    {
+      "id": "T-ANNOUNCE",
+      "kind": "task",
+      "title": "Run Post Inspector and post the site and Eidos announcement",
+      "status": "todo",
+      "size": "S",
+      "tier": "cheap",
+      "requires_gate": [
+        "external-send",
+        "web-ui"
+      ],
+      "deps": [
+        {
+          "on": "G-SOCIAL",
+          "hard": true,
+          "why": "Posting is an external send that cannot be recalled."
+        }
+      ],
+      "writes": [
+        "outside:social-announcement"
+      ],
+      "done_when": "Each shared URL re-run through LinkedIn's Post Inspector on the day; the site announcement and the Eidos essay posted with the approved copy, on the platforms and in the order D-ANNOUNCE settled.",
+      "verify": "Post Inspector shows the intended og:title, og:image and canonical for each shared URL, and each post is publicly visible.",
+      "undo": "hard",
+      "source": "docs/ROADMAP.md",
+      "exec_class": "computer-only"
+    }
+  ]
+}

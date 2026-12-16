@@ -56,7 +56,7 @@
       "id": "T-LINK",
       "kind": "task",
       "title": "Build an automated external link gate",
-      "status": "todo",
+      "status": "done",
       "size": "M",
       "deps": [],
       "writes": [
@@ -68,13 +68,14 @@
       "verify": "npm test && node scripts/link-gate.mjs --selftest",
       "undo": "cheap",
       "source": "docs/ROADMAP.md",
-      "exec_class": "autonomous"
+      "exec_class": "autonomous",
+      "note": "Implemented and merged in PR #48 (8bd3692) on 2026-12-16."
     },
     {
       "id": "T-README",
       "kind": "task",
       "title": "Write the public top-level README.md",
-      "status": "todo",
+      "status": "done",
       "size": "S",
       "deps": [],
       "writes": [
@@ -84,7 +85,8 @@
       "verify": "npm test && npm run build",
       "undo": "cheap",
       "source": "docs/ROADMAP.md",
-      "exec_class": "autonomous"
+      "exec_class": "autonomous",
+      "note": "Implemented and merged in PR #47 (0c2930c) on 2026-12-16."
     },
     {
       "id": "D-AUTHOR",

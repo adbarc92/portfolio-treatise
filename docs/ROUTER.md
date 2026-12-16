@@ -9,6 +9,7 @@ Deployed from `main`; essays and new catalogue entries are drafts awaiting Alex'
 - [index](index.md) lists every doc with one sentence each.
 - [state](state.md): current position, decisions, dead ends, open items.
 - [STATUS.md](STATUS.md): the live status, next steps, known gaps.
+- [ROADMAP.md](ROADMAP.md): open work in waves, from [work-graph.json](work-graph.json).
 - [DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md): tokens and components; the reference HTML wins on disagreement.
 - [plans/](plans/): dated designs and plans for each build phase.
 - `content/blog/`, `content/eidos/`: essays and specification; `claims.yaml`: the catalogue.
@@ -17,6 +18,7 @@ Deployed from `main`; essays and new catalogue entries are drafts awaiting Alex'
 ## Read first, by task
 
 - Start any session: [STATUS.md](STATUS.md)
+- Pick up the next piece of work: [ROADMAP.md](ROADMAP.md)
 - Change styling: [DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md)
 - Touch essays or routes: [hub design](plans/2026-08-30-writing-hub-design.md)
 - Eidos forms question: [forms design](plans/2026-10-08-forms-and-feature-docs-design.md)

@@ -26,8 +26,8 @@ sections:
       Getting agents to run is easy now. Knowing when they actually worked is
       the hard part. The systems below are control planes, release pipelines,
       and verification gates built for that problem. Each diagram comes from its
-      repository. Proven claims link to evidence in the margin, and what isn't
-      done yet is listed plainly.
+      repository. Proven claims link to evidence in the margin, and unproven
+      claims are labeled.
   essays_intro:
     draft: false # software clause approved 2026-08-30
     prose: |
@@ -35,8 +35,8 @@ sections:
       fifty years of falling code costs mean for system boundaries. The
       political economy series applies the same test to institutions. They
       shouldn't be trusted on self-report either, so it looks at
-      insider-outsider dynamics and rules that can't favor the people who wrote
-      them.
+      insider-outsider dynamics and rules that can't secretly favor the people
+      who wrote them.
     margin: "three published · series in progress"
 
 projects:
@@ -49,11 +49,11 @@ projects:
       status: derived
     draft: false # approved 2026-07-29
     prose: |
-      Release day is when mistakes hurt most, and most teams still run it off a
-      manual checklist. Halyard turns it into an explicit launch pipeline. Every
-      transition is named, every failure path lands in a known state, and
+      Release mistakes are costly, and most teams still rely on a manual
+      checklist. Halyard turns that into a launch pipeline. Every
+      transition is explicit, every failure path lands in a known state, and
       re-running a finished step changes nothing.[^idempotence] Its test suite
-      checks the state machine, transitions, fail-safe paths, and recovery
+      proves the state machine, transitions, fail-safe paths, and recovery
       before anything is claimed here.[^failsafe]
     claims:
       - id: idempotence
@@ -87,12 +87,12 @@ projects:
     prose: |
       Plenty of demos wire an agent to open pull requests. Reqdrive handles the
       handoff to a human reviewer. A requirements doc goes through planning,
-      story-by-story implementation, and verification, and the pull request is
-      meant to stay a draft unless all the positive evidence is in
+      story-by-story implementation, and verification. The pull request is meant
+      to stay a draft unless all the positive evidence is in
       place.[^draft_gate] That gate isn't airtight yet. An audit found four ways
       it can still mark a pull request ready. A frozen test oracle catches
-      attempts to weaken or drop a test, and CI plants a violation to prove the
-      gate still fires.[^frozen_oracle] Requirements text also counts as
+      attempts to weaken or drop a test. CI plants a violation to prove the
+      oracle still catches it.[^frozen_oracle] Requirements text also counts as
       untrusted input, so it's screened, escaped, and checked before it touches
       a prompt or a shell.[^sanitize]
     claims:
@@ -129,16 +129,16 @@ projects:
       status: planned
     draft: false # approved 2026-07-29
     prose: |
-      One coding agent is easy to run. A fleet crashes mid-run, burns budget,
-      and scatters state across dead processes. Command-Center handles that with
-      a Rust daemon, disposable containers, and SQLite as the single source of
-      truth. A crash costs a restart, not your state. The acceptance oracle is
-      content-hashed when the spec is set. If an agent edits its own tests, the
-      run goes to a human, and the check re-arms after every
-      restart.[^oracle_gate] The reconciler is tested to reap stray units and
-      halt stranded ones while leaving healthy live work alone.[^reconcile]
-      Underneath, retrying an append won't write a duplicate event to the
-      log.[^idempotent_log]
+      Running one coding agent is a demo. Running a fleet brings mid-run
+      crashes, budget leaks, and state scattered across dead processes.
+      Command-Center handles that with a Rust daemon, disposable containers, and
+      SQLite as the single source of truth. After a crash, the daemon restarts
+      with its state intact. The acceptance oracle is content-hashed when the
+      spec is set. If an agent touches its own tests, the run goes to a human,
+      and the check re-arms after every restart.[^oracle_gate] The reconciler
+      is tested to reap stray units and halt stranded ones while leaving healthy
+      live work alone.[^reconcile] Retrying an append won't write a duplicate
+      event to the log.[^idempotent_log]
     claims:
       - id: oracle_gate
         text: "tamper-proof acceptance oracle"
@@ -172,14 +172,14 @@ projects:
       status: planned
     draft: false # approved 2026-07-29
     prose: |
-      Giving an AI assistant access to a real browser needs tight limits.
-      Mcp-browser-bridge pairs an MCP server with a browser extension over a
-      local WebSocket. It exposes eleven tools, and a test fails if a twelfth
-      gets added.[^roster] Each request gets a unique id and resolves at most
-      once. Timeouts clean up stalled requests, and shutdown rejects anything
-      still pending so nothing leaks.[^lifecycle] Chrome suspends the
-      extension's service worker on its own schedule. The bridge expects that
-      and keeps a regression test for reconnecting.[^keepalive]
+      An AI assistant needs strict limits on browser access. Mcp-browser-bridge
+      pairs an MCP server with a browser extension over a local WebSocket. It
+      exposes eleven tools, and a test fails if a twelfth gets
+      added.[^roster] Each request gets a unique id and resolves at most once.
+      Timeouts clean up stalled requests, and shutdown rejects anything still
+      pending so nothing leaks.[^lifecycle] Chrome suspends the extension's
+      service worker on its own schedule. The bridge expects that and keeps a
+      regression test for reconnecting.[^keepalive]
     claims:
       - id: roster
         text: "closed, counted tool surface"
@@ -234,12 +234,13 @@ catalogue:
     date: 2026-12-13
     blurb: "A deterministic robot-policy (VLA) evaluation harness with Clopper-Pearson CI gating, D10 out-of-envelope monitors, and pinned CPU reproduction."
     prose: |
-      Ten successes in ten trials only shows a policy's true rate is probably
-      above about 69%. Fathomline evaluates learned robot policies (VLAs) with
-      that math in mind. A policy passes CI when its Clopper-Pearson lower bound
-      clears a set threshold, the run hits a minimum episode count, and none of
-      the D10 out-of-envelope monitors trip. Sweeps pin CPU threads and
-      instruction sets, so you can verify a saved run directory bit for bit with
+      Ten successes in ten trials show only that a policy's true success rate is
+      probably above about 69%. Fathomline evaluates learned robot policies
+      (VLAs) on that basis. A policy passes CI only when its Clopper-Pearson
+      lower confidence bound clears the declared threshold. The run must also
+      reach the minimum episode count without tripping any D10 runtime
+      out-of-envelope monitor. Sweeps pin CPU threads and instruction sets, so
+      you can verify a saved run directory bit for bit with
       reproduce.[^harness]
     claims:
       - id: harness
@@ -263,10 +264,11 @@ catalogue:
     date: 2026-12-01
     blurb: "Privacy-first AI consulting and on-premises deployment for regulated professional firms."
     prose: |
-      Regulated professional firms can't paste client records into a third-party
-      chat app. Own Ground helps those firms run AI on hardware they own. The
-      practice installs models on firm-owned hardware, trains staff on real
-      workflows, and keeps client data under the firm's control.[^practice]
+      Regulated professional firms have to control where client records go
+      before any model question comes up. They can't just paste client files
+      into a third-party chat app and forget them. Own Ground installs models on
+      hardware the firm owns, trains staff on real workflows, and keeps client
+      data under the firm's control.[^practice]
     claims:
       - id: practice
         text: "public practice and scope"
@@ -290,8 +292,8 @@ catalogue:
     prose: |
       Flashcards split a subject into single facts and lose the table they came
       from. Tenzy keeps the table. Each study guide is a 2D matrix with terms
-      down the side and attributes across the top. It includes multiple study
-      modes and FSRS spaced repetition, and it runs on iOS, Android, and the
+      down the side and attributes across the top. Tenzy includes multiple study
+      modes and FSRS spaced repetition. It runs on iOS, Android, and the
       web.[^shipped]
     claims:
       - id: shipped
@@ -320,8 +322,8 @@ catalogue:
       stays at the table. It's a desktop app built in Tauri 2, SvelteKit 5, and
       PixiJS 8. Display mode mirrors the map live to a second screen, with
       per-hex fog of war hiding unexplored areas. I built and shipped it solo
-      for Windows, signed and notarized macOS, and Linux, with a free browser
-      demo of the full editor.[^shipped]
+      for Windows, macOS, and Linux. The macOS build is signed and notarized,
+      and there's a free browser demo of the full editor.[^shipped]
     claims:
       - id: shipped
         text: "shipped, priced, desktop + free browser demo"
@@ -341,7 +343,7 @@ catalogue:
     href_label: "View the source"
     tags: ["astro", "typescript", "yaml", "svg"]
     date: 2026-01-15
-    blurb: "This site: one repository serving the treatise and everything written under /writing."
+    blurb: "One repository serves this site and everything under /writing."
     prose: |
       A portfolio is easy to fudge because the author controls every word on it.
       This site tries to limit that. Claims about other systems need citations,
@@ -371,9 +373,8 @@ workshop:
 author:
   draft: false # approved 2026-07-29
   prose: |
-    I came to software from philosophy, then went through Hack Reactor. At
-    Garmin I moved from SE to SE II to Senior, building mobile platform
-    software. My rule across these projects is simple. If software acts on its
-    own, trust what it can prove. The essays and games carry that same question
-    into institutions and stories, where what you can show still matters more
-    than what you say.
+    I came to software from philosophy through Hack Reactor. At Garmin I moved
+    from SE to SE II to Senior, building mobile platform software. If software
+    acts on its own, I trust it on what it can prove. The essays and games carry
+    that same idea into institutions and stories, where what you can show still
+    matters more than what you say.

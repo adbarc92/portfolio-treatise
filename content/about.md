@@ -2,21 +2,19 @@
 title: "About"
 ---
 
-I came to software from philosophy, by way of Hack Reactor, and grew up as an
-engineer at Garmin, from SE to SE II to Senior, building mobile platform software.
-What formed along the way is a conviction about evidence: that a system which
-acts on its own should be trusted the way engineers trust anything else, on what
-it can demonstrate rather than on what its authors believe about it.
+I came to software from philosophy, then went through Hack Reactor. At Garmin
+I moved from SE to SE II to Senior, building mobile platform software. That
+left me with a simple rule. I don't trust what a system's author says it does.
+I trust what it can prove.
 
-That conviction is what the work here is for. The systems on the front page are
-control planes, release machinery and verification gates, which is to say they
-are all attempts at the same problem from different sides. The difficulty was
-never getting autonomous systems to act, which is by now the easy half, but
-knowing when they have acted correctly. The Eidos specification is the architectural form of the
-argument, and the essays carry it into political economy, where institutions,
-like software, are rarely worth trusting on their self-report.
+The projects on the front page all work on that problem. They're control
+planes, release pipelines, and verification gates built around one question.
+How do you know an autonomous system actually did its job? Getting agents to
+run is easy now. Checking their work is the hard part. The Eidos spec lays out
+that approach for code. The essays apply the same standard to political
+economy, because institutions don't deserve trust on self-report either.
 
-Correspondence is welcome, and the fastest way to reach me is by
-[email](mailto:adbarclay92@proton.me). The code is on
-[GitHub](https://github.com/adbarc92), and the professional record is on
+Email is the fastest way to reach me at
+[adbarclay92@proton.me](mailto:adbarclay92@proton.me). My code is on
+[GitHub](https://github.com/adbarc92), and my work history is on
 [LinkedIn](https://www.linkedin.com/in/alex-barclay/).

@@ -11,7 +11,7 @@ export const SITE = {
   title: "Alex Barclay",
   author: "Alex Barclay",
   description:
-    "On trusting systems by what they can demonstrate rather than what their authors believe: essays, and the Eidos architecture.",
+    "Essays and the Eidos architecture on how systems earn trust through evidence.",
   /** Published from public/writing/images/, so the live URL keeps resolving. */
   image: "/writing/images/og.png",
   feed: "/writing/rss.xml",
@@ -19,10 +19,10 @@ export const SITE = {
 
 /** Descriptions for the pages whose text is not drawn from content frontmatter. */
 export const DESCRIPTIONS = {
-  blog: "Essays on software, fiction, and whatever else holds still long enough.",
+  blog: "Essays on software, political economy, and fiction.",
   projects: "Selected work across software engineering, machine learning, and robotics.",
   eidos:
-    "An architecture for cheap code: humans design the Forms, agents fill them, fitness functions verify the fit.",
+    "An architecture for cheap code. Humans design the Forms, agents fill them, and fitness functions verify the fit.",
 };
 
 /**

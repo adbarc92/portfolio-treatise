@@ -56,7 +56,7 @@ jobs:
           mkdir -p .github/workflows
           cp ../deploy-target/pages.yml .github/workflows/pages.yml
           git config user.name "treatise-ci"
-          git config user.email "adbarclay92@gmail.com"
+          git config user.email "42557448+adbarc92@users.noreply.github.com"
           git add -A
           # A docs-only merge leaves the gated output byte-identical, and `git
           # commit` exits 1 on an empty diff — which fails the job under `bash -e`

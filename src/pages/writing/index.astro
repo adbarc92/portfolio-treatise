@@ -6,9 +6,21 @@
 // long enough to need pagination, that is the responsibility with no answer yet.
 import Writing from "../../layouts/Writing.astro";
 import WritingIndex from "../../components/WritingIndex.astro";
+import { claims } from "../../lib/claims";
+import { collectionGraph } from "../../lib/seo.mjs";
 import { SITE } from "../../lib/site.mjs";
+
+const jsonLd = collectionGraph({
+  path: "/writing/",
+  description: SITE.description,
+  claims,
+  breadcrumbs: [
+    { name: "Home", path: "/" },
+    { name: "Writing", path: "/writing/" },
+  ],
+});
 ---
 
-<Writing description={SITE.description}>
+<Writing description={SITE.description} jsonLd={jsonLd}>
   <WritingIndex current="/writing/" />
 </Writing>

@@ -4,7 +4,9 @@ import type { GetStaticPaths } from "astro";
 
 import Writing from "../../../layouts/Writing.astro";
 import WritingIndex from "../../../components/WritingIndex.astro";
+import { claims } from "../../../lib/claims";
 import { isPublished } from "../../../lib/drafts.mjs";
+import { collectionGraph } from "../../../lib/seo.mjs";
 import { CATEGORY_LABELS, countByCategory, toEntries } from "../../../lib/writing-index.mjs";
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -19,9 +21,23 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 const { id } = Astro.params;
 const label = CATEGORY_LABELS[id!] ?? id!;
+const description = `Essays on ${label.toLowerCase()}.`;
+const jsonLd = collectionGraph({
+  title: label,
+  path: `/writing/category/${id}`,
+  description,
+  claims,
+  breadcrumbs: [
+    { name: "Home", path: "/" },
+    { name: "Writing", path: "/writing/" },
+    { name: label, path: `/writing/category/${id}` },
+  ],
+});
 ---
 
-<Writing title={label} description={`Essays on ${label.toLowerCase()}.`}>
-  <a class="back-link" href="/writing/">&larr; All writing</a>
-  <WritingIndex current={`/writing/category/${id}`} category={id} />
+<Writing title={label} description={description} jsonLd={jsonLd}>
+  <div class="section-space">
+    <a class="back-link" href="/writing/">&larr; All writing</a>
+    <WritingIndex current={`/writing/category/${id}`} heading={label} category={id} />
+  </div>
 </Writing>

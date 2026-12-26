@@ -2,19 +2,46 @@
 import { getEntry, render } from "astro:content";
 
 import Writing from "../../layouts/Writing.astro";
-import { SITE } from "../../lib/site.mjs";
+import { claims } from "../../lib/claims";
+import { aboutGraph } from "../../lib/seo.mjs";
+import { DESCRIPTIONS } from "../../lib/site.mjs";
 
 
 const about = await getEntry("about", "about");
 if (!about) throw new Error("content/about.md is missing — /writing/about cannot be built");
 
 const { Content } = await render(about);
+const description = DESCRIPTIONS.about;
+const jsonLd = aboutGraph(claims, description);
 ---
 
-<Writing title="About" description={SITE.description}>
-  <div class="page">
-    <article class="prose">
-      <Content />
-    </article>
-  </div>
+<Writing title="About" description={description} jsonLd={jsonLd}>
+  <article class="essay-page">
+    <a class="back-link" href="/writing/">&larr; Writing</a>
+
+    <h1 class="essay-title">About</h1>
+
+    <div class="body-grid">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <aside class="margin-note">
+        <dl>
+          <dt>Location</dt>
+          <dd>{claims.meta.byline.place}</dd>
+
+          <dt>Role</dt>
+          <dd>{claims.meta.byline.role}</dd>
+
+          <dt>Links</dt>
+          <dd>
+            <a href={`mailto:${claims.meta.correspondence.email}`}>email</a> ·
+            <a href={claims.meta.correspondence.github}>github</a> ·
+            <a href="https://www.linkedin.com/in/alex-barclay/">linkedin</a>
+          </dd>
+        </dl>
+      </aside>
+    </div>
+  </article>
 </Writing>

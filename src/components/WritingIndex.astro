@@ -20,12 +20,14 @@ import {
 interface Props {
   /** This page's own path, so its chip can mark itself aria-current. */
   current: string;
+  /** Visible h1 label for this view. */
+  heading?: string;
   /** Narrow to one kind, or one essay category. Unset means everything. */
   kind?: string;
   category?: string;
 }
 
-const { current, kind, category } = Astro.props;
+const { current, heading = "Writing", kind, category } = Astro.props;
 
 // Drafts are listed by the dev server and never by a build — the same rule the
 // retired blog index followed, and the reason `npm run dev` is where a voice pass
@@ -84,7 +86,7 @@ const noteFor = (e: (typeof entries)[number]) =>
 ---
 
 <div class="writing-index">
-  <p class="section-label smallcaps">Writing</p>
+  <h1 class="section-label smallcaps">{heading}</h1>
 
   <div class="body-grid">
     <div class="prose">
@@ -132,9 +134,9 @@ const noteFor = (e: (typeof entries)[number]) =>
         e.kind === "project" ? (
           <article class="entry">
             <div class="entry-head">
-              <h3>
+              <h2>
                 <a href={e.href}>{e.title}</a>
-              </h3>
+              </h2>
             </div>
             <div class="body-grid">
               <div class="prose">
@@ -148,9 +150,9 @@ const noteFor = (e: (typeof entries)[number]) =>
             <div class="body-grid">
               <div class="prose">
                 {isDraft.has(e.href) && <p class="draft-badge">[DRAFT]</p>}
-                <h3>
+                <h2>
                   <a href={e.href}>{e.title}</a>
-                </h3>
+                </h2>
                 <p class="abstract">{e.blurb}</p>
               </div>
               <aside class="margin-note">{noteFor(e)}</aside>

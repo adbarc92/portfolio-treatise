@@ -6,9 +6,11 @@ import { getCollection } from "astro:content";
 import { claims } from "../lib/claims";
 import HalyardPlate from "../components/HalyardPlate.astro";
 import ContentsNav from "../components/ContentsNav.astro";
+import SeoHead from "../components/SeoHead.astro";
 import { formatDate } from "../lib/dates.mjs";
 import { isPublished } from "../lib/drafts.mjs";
-import { SITE, absoluteUrl } from "../lib/site.mjs";
+import { rootGraph } from "../lib/seo.mjs";
+import { SITE } from "../lib/site.mjs";
 import "../styles/treatise.css";
 
 const { meta, sections, projects, catalogue, workshop, author } = claims;
@@ -82,32 +84,26 @@ const sectionList = [
 const secNum: Record<string, string> = Object.fromEntries(
   sectionList.map((s, i) => [s.id, roman(i + 1)]),
 );
+const pageTitle = "Alex Barclay — A Treatise on Trustworthy Autonomous Systems";
+const jsonLd = rootGraph(claims);
 ---
 
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Alex Barclay — A Treatise on Trustworthy Autonomous Systems</title>
-    <meta name="description" content={meta.thesis} />
-    <meta name="author" content={SITE.author} />
-    <link rel="canonical" href={SITE.origin + "/"} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={SITE.title} />
-    <meta property="og:title" content="Alex Barclay — A Treatise on Trustworthy Autonomous Systems" />
-    <meta property="og:description" content={meta.thesis} />
-    <meta property="og:url" content={SITE.origin + "/"} />
-    <meta property="og:image" content={absoluteUrl(SITE.image)} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={absoluteUrl(SITE.feed)} />
-    <link rel="preload" href="/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/newsreader-latin-opsz-italic.woff2" as="font" type="font/woff2" crossorigin />
-  </head>
+  <SeoHead
+    title={pageTitle}
+    description={meta.thesis}
+    canonical={SITE.origin + "/"}
+    image={SITE.image}
+    imageAlt={SITE.imageAlt}
+    jsonLd={jsonLd}
+  />
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="page">
       <ContentsNav onRoot />
 
+      <main id="main-content">
       <header class="front" id="thesis">
         <p class="epigraph">
           “{meta.epigraph.text}”
@@ -120,7 +116,7 @@ const secNum: Record<string, string> = Object.fromEntries(
       </header>
 
       <section id="plates">
-        <p class="section-label smallcaps"><span class="num">{secNum.plates}</span>Plates</p>
+        <h2 class="section-label smallcaps"><span class="num">{secNum.plates}</span>Plates</h2>
 
         <div class="body-grid">
           <div class="prose">
@@ -188,15 +184,14 @@ const secNum: Record<string, string> = Object.fromEntries(
 
       {catalogue.length > 0 && (
         <section id="catalogue">
-          <p class="section-label smallcaps"><span class="num">{secNum.catalogue}</span>Catalogue</p>
+          <h2 class="section-label smallcaps"><span class="num">{secNum.catalogue}</span>Catalogue</h2>
 
           <div class="body-grid">
             <div class="prose">
               <p>
                 Work that shipped. These entries make a simpler claim than the
-                plates above. A product exists, found a buyer, and is still
-                live. Most of this work is closed, so the link points to a
-                public storefront or page you can open.
+                plates above. Each one is live and has a public page or
+                repository you can open.
               </p>
             </div>
             <aside class="margin-note">
@@ -245,7 +240,7 @@ const secNum: Record<string, string> = Object.fromEntries(
 
       {previewEssays.length > 0 && (
         <section id="essays">
-          <p class="section-label smallcaps"><span class="num">{secNum.essays}</span>Essays</p>
+          <h2 class="section-label smallcaps"><span class="num">{secNum.essays}</span>Essays</h2>
           <div class="body-grid">
             <div class="prose">
               {sections.essays_intro.draft && <p class="draft-badge">{DRAFT_BADGE}</p>}
@@ -278,7 +273,7 @@ const secNum: Record<string, string> = Object.fromEntries(
       )}
 
       <section id="workshop">
-        <p class="section-label smallcaps"><span class="num">{secNum.workshop}</span>The Workshop</p>
+        <h2 class="section-label smallcaps"><span class="num">{secNum.workshop}</span>The Workshop</h2>
         <div class="body-grid">
           <div class="prose">
             {workshop.draft && <p class="draft-badge">{DRAFT_BADGE}</p>}
@@ -303,7 +298,7 @@ const secNum: Record<string, string> = Object.fromEntries(
       </section>
 
       <section id="author">
-        <p class="section-label smallcaps"><span class="num">{secNum.author}</span>The Author</p>
+        <h2 class="section-label smallcaps"><span class="num">{secNum.author}</span>The Author</h2>
         <div class="body-grid">
           <div class="prose">
             {author.draft && <p class="draft-badge">{DRAFT_BADGE}</p>}
@@ -321,20 +316,21 @@ const secNum: Record<string, string> = Object.fromEntries(
           </aside>
         </div>
       </section>
+      </main>
 
       <footer class="colophon" id="colophon">
         <div class="device" aria-hidden="true">✳</div>
         <p class="smallcaps" style="color:var(--bone)">Colophon</p>
         <p>
-          Set in self-hosted Newsreader and JetBrains Mono. The figures come straight from the repos
-          they show, extracted by script and laid out by hand. If a figure drifts from its repo, the
-          build fails. A claim without evidence fails the build too. Margin notes come from one
-          claims file, and nothing ships without a scan of the built output. Most of the code behind
-          these systems was written by agents under checks like these. The boundaries, claims, and
-          prose are mine.
+          Set in self-hosted Newsreader and JetBrains Mono. The figures come from extracted
+          repository definitions, laid out by hand. If a figure drifts from its extracted
+          definition, the build fails. A claim without evidence fails the build too. Margin notes
+          come from one claims file, and nothing ships without checks over the built output. Most
+          of the code behind these systems was written by agents under checks like these. The
+          boundaries, claims, and prose are mine.
         </p>
         <p class="mono" style="font-size:0.7rem">
-          LAST VERIFIED: {buildDate} · GATES: CLAIMS ✓ · CONTENT ✓
+          BUILT: {buildDate} · GATES: CLAIMS ✓ · CONTENT ✓ · STYLE ✓ · AUDIT ✓
         </p>
       </footer>
     </div>

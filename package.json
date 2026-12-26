@@ -11,7 +11,8 @@
     "extract": "node extractors/halyard.mjs",
     "cards": "node scripts/share-cards.mjs",
     "deploy": "node scripts/deploy-local.mjs",
-    "links": "node scripts/link-gate.mjs"
+    "links": "node scripts/link-gate.mjs",
+    "audit": "node scripts/site-audit-gate.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

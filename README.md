@@ -9,6 +9,9 @@ site built with [Astro](https://astro.build/) (`output: "static"`). It serves tw
   views (`/writing/essays`, `/writing/category/<id>`), the project catalogue
   (`/writing/projects/`), the Eidos documents (`/writing/eidos/`), `/writing/about`, and a
   hand-built `/writing/rss.xml` and `/writing/sitemap.xml`.
+- **Crawler and answer-engine discovery**: `/robots.txt`, `/llms.txt` (generated from
+  `claims.yaml` and published collections), `/favicon.svg`, and inline JSON-LD via
+  `src/components/SeoHead.astro`.
 
 Every claim on the site links to public evidence, and the build fails if that evidence is missing.
 
@@ -106,8 +109,24 @@ This gate also scans `dist/`, comparing the emitted markup with the emitted CSS 
 Missing styles produce valid HTML and valid CSS, so nothing else catches them. `--selftest` plants a
 page with an undefined class and an undefined token, and fails unless the gate reports both.
 
-Unit tests (`*.test.mjs` under `scripts/` and `src/`) cover the content-gate matcher, the feed,
-slugs, the writing index and the other helpers in `src/lib/`.
+### Audit gate: `scripts/site-audit-gate.mjs`
+
+Zero-dependency offline audit over `dist/`. Verifies internal links and `#fragment` targets,
+`target="_blank"` `rel` safety, unique `<title>` / `<meta name="description">`, canonical URLs,
+favicon, OpenGraph and Twitter metadata, JSON-LD parsing and URL resolution, WCAG heading/landmark/
+label/contrast checks, zero client JS under `/writing/*`, discovery artifacts (`robots.txt`,
+`llms.txt`, sitemaps, pinned RSS guids), PNG metadata chunks, and zero draft/path leaks. `--selftest`
+plants 12 defect classes in a temp fixture and fails unless every check catches its canary.
+
+### External link gate: `scripts/link-gate.mjs`
+
+On-demand live checker (`npm run links`) over external URLs in `content/**/*.md` and `claims.yaml`,
+with bot-blocked hosts reported separately as skipped (never passed). Its `--selftest` runs offline
+against a local loopback server.
+
+Unit tests (`*.test.mjs` under `scripts/` and `src/`) cover the content-gate matcher, site audit
+gate, link gate, JSON-LD and discovery builders, feed, slugs, writing index, and other helpers in
+`src/lib/`.
 
 ## Local development
 
@@ -124,6 +143,8 @@ npm ci
 | `npm run preview` | Serves the built `dist/` locally. |
 | `npm test` | Runs every `{scripts,src}/**/*.test.mjs` with `node --test`. |
 | `npm run deploy` | Manually deploys from your machine (see below). |
+| `npm run links` | Checks external URLs across `content/**/*.md` and `claims.yaml`. |
+| `npm run audit` | Runs the offline SEO, JSON-LD, a11y, link, zero-JS, and OPSEC audit on `dist/`. |
 
 To run the full check that CI runs before deploying:
 
@@ -134,6 +155,8 @@ node scripts/content-gate.mjs --selftest
 node scripts/content-gate.mjs
 node scripts/style-gate.mjs --selftest
 node scripts/style-gate.mjs
+node scripts/site-audit-gate.mjs --selftest
+node scripts/site-audit-gate.mjs
 ```
 
 Both output gates read `dist/`, so build first.

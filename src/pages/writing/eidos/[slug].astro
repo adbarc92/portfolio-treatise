@@ -3,6 +3,8 @@ import { getCollection, render } from "astro:content";
 import type { GetStaticPaths } from "astro";
 
 import Writing from "../../../layouts/Writing.astro";
+import { claims } from "../../../lib/claims";
+import { eidosDocGraph } from "../../../lib/seo.mjs";
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const docs = (await getCollection("eidos")).sort((a, b) => a.data.order - b.data.order);
@@ -22,11 +24,12 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 const { doc, docs, prev, next } = Astro.props;
 const { Content } = await render(doc);
+const jsonLd = eidosDocGraph({ doc, claims });
 ---
 
-<Writing title={doc.data.title} description={doc.data.summary} ogType="article">
-  <div class="page doc" style="--page-width: 60rem">
-    <nav class="sidebar">
+<Writing title={doc.data.title} description={doc.data.summary} ogType="article" jsonLd={jsonLd}>
+  <div class="doc section-space">
+    <nav class="sidebar" aria-label="Eidos specification">
       <a class="sidebar__version" href="/writing/eidos">Eidos v{doc.data.version}</a>
       <ol>
         {

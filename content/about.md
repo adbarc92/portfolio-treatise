@@ -10,7 +10,7 @@ The projects on the front page all work on that problem. They're control
 planes, release pipelines, and verification gates built around one question.
 How do you know an autonomous system actually did its job? Getting agents to
 run is easy now. Checking their work is the hard part. The Eidos spec describes
-the architecture behind that approach. The essays apply the same standard to
+the architecture behind that approach. Planned essays apply the same standard to
 political economy, because institutions rarely deserve trust on self-report
 either.
 

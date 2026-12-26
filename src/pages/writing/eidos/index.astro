@@ -7,19 +7,32 @@
 import { getCollection } from "astro:content";
 
 import Writing from "../../../layouts/Writing.astro";
+import { claims } from "../../../lib/claims";
+import { collectionGraph } from "../../../lib/seo.mjs";
 import { DESCRIPTIONS } from "../../../lib/site.mjs";
 
 const docs = (await getCollection("eidos")).sort((a, b) => a.data.order - b.data.order);
 const version = docs[0]?.data.version;
+const jsonLd = collectionGraph({
+  title: "Eidos",
+  path: "/writing/eidos",
+  description: DESCRIPTIONS.eidos,
+  claims,
+  breadcrumbs: [
+    { name: "Home", path: "/" },
+    { name: "Writing", path: "/writing/" },
+    { name: "Eidos", path: "/writing/eidos" },
+  ],
+});
 ---
 
-<Writing title="Eidos" description={DESCRIPTIONS.eidos}>
-  <div class="page">
+<Writing title="Eidos" description={DESCRIPTIONS.eidos} jsonLd={jsonLd}>
+  <div class="section-space">
     <a class="back-link" href="/writing/">&larr; All writing</a>
 
-    <p class="section-label smallcaps">
+    <h1 class="section-label smallcaps">
       Eidos{version && <span class="version">v{version}</span>}
-    </p>
+    </h1>
 
     <div class="body-grid">
       <div class="prose">
@@ -37,9 +50,9 @@ const version = docs[0]?.data.version;
         <div class="essay">
           <div class="body-grid">
             <div class="prose">
-              <h3>
+              <h2>
                 <a href={`/writing/eidos/${doc.id}`}>{doc.data.title}</a>
-              </h3>
+              </h2>
               <p class="abstract">{doc.data.summary}</p>
             </div>
             <aside class="margin-note">{String(i + 1).padStart(2, "0")} of {docs.length}</aside>

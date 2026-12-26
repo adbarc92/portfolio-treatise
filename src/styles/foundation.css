@@ -67,19 +67,31 @@ a{color:var(--bone);text-decoration:underline;text-decoration-color:var(--oxbloo
 a:hover{text-decoration-thickness:2.5px}
 a:focus-visible{outline:2px solid var(--verify);outline-offset:3px;border-radius:1px}
 img{max-width:100%;display:block}
+main{display:block}
+[id]{scroll-margin-top:1.5rem}
+
+.skip-link{
+  position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;
+  background:var(--ink-ground);color:var(--bone);font-family:var(--mono);font-size:0.75rem;
+  padding:0.55rem 0.9rem;border:1px solid var(--verify);z-index:100;text-decoration:none;
+}
+.skip-link:focus-visible{
+  position:fixed;left:1rem;top:1rem;width:auto;height:auto;overflow:visible;
+  outline:2px solid var(--verify);outline-offset:2px;
+}
 
 .smallcaps{font-variant-caps:all-small-caps;letter-spacing:0.12em;font-weight:500}
 .mono{font-family:var(--mono)}
 .page{max-width:calc(var(--measure) + var(--margin-col) + 4rem);margin:0 auto}
 
 /* ============ CONTENTS ============ */
-nav.contents{padding:3.5rem 0 0;font-size:0.82rem;color:var(--bone-muted)}
+nav.contents{padding:3.5rem 0 0;font-size:0.82rem;line-height:1.9;color:var(--bone-muted)}
 nav.contents a{color:var(--bone-muted);text-decoration-color:transparent}
 nav.contents a:hover{color:var(--bone);text-decoration-color:var(--oxblood)}
 nav.contents .sep{margin:0 .5em;color:var(--plate-line-faint)}
 
 section{padding:2.5rem 0}
-.section-label{font-size:0.95rem;color:var(--bone-muted);margin-bottom:2.2rem}
+.section-label{font-size:0.95rem;font-weight:500;line-height:inherit;color:var(--bone-muted);margin-bottom:2.2rem}
 .section-label .num{font-family:var(--mono);font-size:0.72rem;color:var(--oxblood);margin-right:.9em}
 
 .body-grid{display:grid;grid-template-columns:minmax(0,var(--measure)) var(--margin-col);column-gap:4rem}
@@ -93,7 +105,7 @@ section{padding:2.5rem 0}
 }
 .margin-note a{color:var(--bone-muted);text-decoration-color:var(--plate-line-faint)}
 .margin-note a:hover{color:var(--bone);text-decoration-color:var(--verify)}
-.margin-note .faint{color:var(--plate-line-faint)}
+.margin-note .faint{color:var(--bone-muted)}
 
 /* Hard Rule 4: unapproved prose carries a visible badge */
 .draft-badge{
@@ -106,15 +118,20 @@ section{padding:2.5rem 0}
   .margin-note{grid-column:1;border-left:2px solid var(--plate-line-faint);margin:1.1rem 0 .4rem;max-width:var(--measure)}
 }
 
+@media (max-width:640px){
+  body{font-size:17.5px;padding:0 1.1rem}
+  nav.contents{padding-top:2rem}
+}
+
 /* ============ ENTRIES ============ */
 article.entry{padding:1.5rem 0 3rem;border-top:1px solid var(--plate-line-faint)}
 .entry-head{display:flex;align-items:baseline;gap:1.4rem;margin-bottom:1.6rem;flex-wrap:wrap}
-.entry-head h3{font-variant-caps:all-small-caps;letter-spacing:0.16em;font-weight:500;font-size:1.28rem}
+.entry-head h2,.entry-head h3{font-variant-caps:all-small-caps;letter-spacing:0.16em;font-weight:500;font-size:1.28rem}
 .entry-head .entry-meta{font-family:var(--mono);font-size:0.7rem;color:var(--bone-muted)}
 
 /* ============ ESSAYS — set like items in a table of papers ============ */
 .essay{padding:1.6rem 0;border-top:1px solid var(--plate-line-faint)}
-.essay h3{font-weight:500;font-size:1.15rem;font-style:italic;letter-spacing:0}
-.essay h3 a{text-decoration-color:transparent}
-.essay h3 a:hover{text-decoration-color:var(--oxblood)}
+.essay h2,.essay h3{font-weight:500;font-size:1.15rem;font-style:italic;letter-spacing:0}
+.essay h2 a,.essay h3 a{text-decoration-color:transparent}
+.essay h2 a:hover,.essay h3 a:hover{text-decoration-color:var(--oxblood)}
 .essay .abstract{margin-top:.5rem;font-size:0.95rem;color:var(--bone-muted)}

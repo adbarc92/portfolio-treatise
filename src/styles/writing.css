@@ -255,12 +255,16 @@
   margin-bottom: 0;
 }
 
+.writing-index .entry-head h2 a,
 .writing-index .entry-head h3 a,
+.writing-index .essay h2 a,
 .writing-index .essay h3 a {
   text-decoration-color: transparent;
 }
 
+.writing-index .entry-head h2 a:hover,
 .writing-index .entry-head h3 a:hover,
+.writing-index .essay h2 a:hover,
 .writing-index .essay h3 a:hover {
   text-decoration-color: var(--oxblood);
 }
@@ -278,4 +282,13 @@
 .empty {
   margin-top: 2rem;
   color: var(--bone-muted);
+}
+
+.section-space {
+  padding: 3.5rem 0 2.5rem;
+}
+
+.section-space .writing-index {
+  padding-top: 0;
+  padding-bottom: 0;
 }

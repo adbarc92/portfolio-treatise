@@ -11,18 +11,30 @@
 import Writing from "../../../layouts/Writing.astro";
 import { claims } from "../../../lib/claims";
 import { formatDate } from "../../../lib/dates.mjs";
+import { collectionGraph } from "../../../lib/seo.mjs";
 import { DESCRIPTIONS } from "../../../lib/site.mjs";
 
 const entries = [...claims.catalogue].sort(
   (a, b) => new Date(String(b.date)).valueOf() - new Date(String(a.date)).valueOf(),
 );
+const jsonLd = collectionGraph({
+  title: "Projects",
+  path: "/writing/projects",
+  description: DESCRIPTIONS.projects,
+  claims,
+  breadcrumbs: [
+    { name: "Home", path: "/" },
+    { name: "Writing", path: "/writing/" },
+    { name: "Projects", path: "/writing/projects" },
+  ],
+});
 ---
 
-<Writing title="Projects" description={DESCRIPTIONS.projects}>
-  <div class="page">
+<Writing title="Projects" description={DESCRIPTIONS.projects} jsonLd={jsonLd}>
+  <div class="section-space">
     <a class="back-link" href="/writing/">&larr; All writing</a>
 
-    <p class="section-label smallcaps">Projects</p>
+    <h1 class="section-label smallcaps">Projects</h1>
 
     {
       entries.length === 0 ? (
@@ -31,9 +43,9 @@ const entries = [...claims.catalogue].sort(
         entries.map((c) => (
           <article class="entry">
             <div class="entry-head">
-              <h3>
+              <h2>
                 <a href={`/writing/projects/${c.id}`}>{c.name}</a>
-              </h3>
+              </h2>
               {c.tags.length > 0 && <p class="entry-meta">{c.tags.join(" · ")}</p>}
             </div>
 
@@ -64,11 +76,11 @@ const entries = [...claims.catalogue].sort(
     color: var(--bone-muted);
   }
 
-  .entry-head h3 a {
+  .entry-head h2 a {
     text-decoration-color: transparent;
   }
 
-  .entry-head h3 a:hover {
+  .entry-head h2 a:hover {
     text-decoration-color: var(--oxblood);
   }
 </style>

@@ -14,11 +14,14 @@ export const SITE = {
     "Essays and the Eidos architecture on how systems earn trust through evidence.",
   /** Published from public/writing/images/, so the live URL keeps resolving. */
   image: "/writing/images/og.png",
+  imageAlt: "Alex Barclay — A Treatise on Trustworthy Autonomous Systems",
   feed: "/writing/rss.xml",
 };
 
 /** Descriptions for the pages whose text is not drawn from content frontmatter. */
 export const DESCRIPTIONS = {
+  about:
+    "Background, approach, and contact links for Alex Barclay, Senior Software Engineer building verification gates and control planes for autonomous systems.",
   blog: "Essays on software, political economy, and fiction.",
   projects: "Selected work across software engineering, machine learning, and robotics.",
   eidos:

@@ -61,6 +61,10 @@ Seven Deaths and is never built. To publish one, move it under `catalogue:` in `
 
 _Last three entries; older ones are in the [archive](Status-2026-12-15.md)._
 
+### 2026-12-25 — Surge B1 showcase polish, SEO/AEO, a11y, and audit gate (`feat/surge-b1-showcase`)
+
+- Added `SeoHead.astro`, `seo.mjs` (JSON-LD), `discovery.mjs` (`robots.txt`, `llms.txt`), `favicon.svg`, `site-audit-gate.mjs` (CI + 12-canary selftest), skip link, `<main>`, heading hierarchy fixes, `.margin-note .faint` contrast fix, Halyard `<details>` table, and factual Catalogue/Colophon/`about.md` fixes. `og.png` + 3 essay cards confirmed already on v2 palette.
+
 ### 2026-12-15 — STATUS trimmed and synced to `main`
 
 - The 50,750 B file was archived verbatim to `Status-2026-12-15.md`, then this one was rewritten
@@ -70,8 +74,3 @@ _Last three entries; older ones are in the [archive](Status-2026-12-15.md)._
 
 - #42 (squash of `feat/shipped-projects`) added Fathomline, Own Ground and Tenzy to the catalogue
   and refreshed Hexy. Every post stays `draft: true`.
-
-### 2026-11-28..29 — ContextCurator draft, docs graph, `AGENTS.md` (#39–#41)
-
-- #39 drafted the ContextCurator post, held `draft: true`. #40 added the docs graph (`ROUTER.md`,
-  `index.md`, `state.md`). #41 added the `AGENTS.md` agent entry file.

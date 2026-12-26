@@ -11,6 +11,7 @@ import type { GetStaticPaths } from "astro";
 import Writing from "../../../layouts/Writing.astro";
 import { claims } from "../../../lib/claims";
 import { formatDate } from "../../../lib/dates.mjs";
+import { projectGraph } from "../../../lib/seo.mjs";
 
 export const getStaticPaths: GetStaticPaths = () =>
   claims.catalogue.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
@@ -36,10 +37,19 @@ function segments(prose: string): Seg[] {
 }
 
 const proseSegs = segments(entry.prose.trimEnd());
+const publishedDate = new Date(String(entry.date));
+const jsonLd = projectGraph({ entry, claims });
 ---
 
-<Writing title={entry.name} description={entry.blurb} ogType="article">
-  <div class="page">
+<Writing
+  title={entry.name}
+  description={entry.blurb}
+  ogType="article"
+  publishedDate={publishedDate}
+  tags={entry.tags}
+  jsonLd={jsonLd}
+>
+  <div class="section-space">
     <a class="back-link" href="/writing/projects">&larr; Back to Projects</a>
 
     <h1>{entry.name}</h1>

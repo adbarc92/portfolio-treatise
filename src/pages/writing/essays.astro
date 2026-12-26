@@ -3,10 +3,26 @@
 // the other two, so only this one needed a home of its own.
 import Writing from "../../layouts/Writing.astro";
 import WritingIndex from "../../components/WritingIndex.astro";
+import { claims } from "../../lib/claims";
+import { collectionGraph } from "../../lib/seo.mjs";
 import { DESCRIPTIONS } from "../../lib/site.mjs";
+
+const jsonLd = collectionGraph({
+  title: "Essays",
+  path: "/writing/essays",
+  description: DESCRIPTIONS.blog,
+  claims,
+  breadcrumbs: [
+    { name: "Home", path: "/" },
+    { name: "Writing", path: "/writing/" },
+    { name: "Essays", path: "/writing/essays" },
+  ],
+});
 ---
 
-<Writing title="Essays" description={DESCRIPTIONS.blog}>
-  <a class="back-link" href="/writing/">&larr; All writing</a>
-  <WritingIndex current="/writing/essays" kind="essay" />
+<Writing title="Essays" description={DESCRIPTIONS.blog} jsonLd={jsonLd}>
+  <div class="section-space">
+    <a class="back-link" href="/writing/">&larr; All writing</a>
+    <WritingIndex current="/writing/essays" heading="Essays" kind="essay" />
+  </div>
 </Writing>

@@ -12,6 +12,7 @@
 import "../styles/foundation.css";
 import "../styles/writing.css";
 import ContentsNav from "../components/ContentsNav.astro";
+import SeoHead from "../components/SeoHead.astro";
 import { SITE, absoluteUrl, canonicalPath, pageTitle } from "../lib/site.mjs";
 
 interface Props {
@@ -21,9 +22,22 @@ interface Props {
   ogType?: "website" | "article";
   /** Root-relative. An essay passes its own card; every other page shares the site's. */
   image?: string;
+  imageAlt?: string;
+  publishedDate?: Date;
+  tags?: string[];
+  jsonLd?: object;
 }
 
-const { title, description, ogType = "website", image = SITE.image } = Astro.props;
+const {
+  title,
+  description,
+  ogType = "website",
+  image = SITE.image,
+  imageAlt = SITE.imageAlt,
+  publishedDate,
+  tags = [],
+  jsonLd,
+} = Astro.props;
 
 const fullTitle = pageTitle(title);
 const canonical = absoluteUrl(canonicalPath(Astro.url.pathname));
@@ -31,33 +45,22 @@ const canonical = absoluteUrl(canonicalPath(Astro.url.pathname));
 
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preload" href="/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/newsreader-latin-opsz-italic.woff2" as="font" type="font/woff2" crossorigin />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <meta name="author" content={SITE.author} />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={SITE.title} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={absoluteUrl(image)} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={SITE.title}
-      href={absoluteUrl(SITE.feed)}
-    />
-  </head>
+  <SeoHead
+    title={fullTitle}
+    description={description}
+    canonical={canonical}
+    ogType={ogType}
+    image={image}
+    imageAlt={imageAlt}
+    publishedDate={publishedDate}
+    tags={tags}
+    jsonLd={jsonLd}
+  />
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="page">
       <ContentsNav />
-      <main>
+      <main id="main-content">
         <slot />
       </main>
       {/* Where a reader goes on finishing a page. Set as the contents nav is

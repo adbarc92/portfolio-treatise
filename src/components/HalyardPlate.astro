@@ -89,6 +89,18 @@ const ariaLabel =
   `at commit ${commit7} — ${plate.states.length} states and ${plate.transitions.length} transitions. ` +
   `Happy path: ${plate.entry[0]} through live. Fail-safe paths (failures to the terminal dead state, ` +
   `and the resubmit and re-flip recovery loops) are shown dashed.`;
+
+const failsafeKind = new Map(plate.failsafe.map((f) => [`${f.from}->${f.to}`, f.kind]));
+const stateRows = plate.states.map((s) => {
+  const role = plate.entry.includes(s) ? "entry" : isTerminal(s) ? "terminal" : "state";
+  const outgoing = plate.transitions
+    .filter((t) => t.from === s)
+    .map((t) => {
+      const kind = failsafeKind.get(`${t.from}->${t.to}`);
+      return kind ? `${t.to} (${kind})` : t.to;
+    });
+  return { state: s, role, outgoing: outgoing.length > 0 ? outgoing.join(", ") : "none" };
+});
 ---
 
 <figure class="plate">
@@ -181,4 +193,29 @@ const ariaLabel =
     </span>
     <span>DERIVED · {repoShort}@{commit7} · {plate.source.file}</span>
   </figcaption>
+  <details class="plate-details">
+    <summary class="plate-summary">
+      State and transition table ({plate.states.length} states, {plate.transitions.length} transitions)
+    </summary>
+    <div class="plate-table-wrap">
+      <table class="plate-table">
+        <thead>
+          <tr>
+            <th scope="col">State</th>
+            <th scope="col">Role</th>
+            <th scope="col">Allowed transitions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {stateRows.map((row) => (
+            <tr>
+              <td>{row.state}</td>
+              <td>{row.role}</td>
+              <td>{row.outgoing}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
 </figure>

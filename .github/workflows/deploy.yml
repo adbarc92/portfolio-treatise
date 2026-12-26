@@ -27,6 +27,8 @@ jobs:
       # valid CSS, so nothing else catches it. See scripts/style-gate.mjs.
       - run: node scripts/style-gate.mjs --selftest
       - run: node scripts/style-gate.mjs
+      - run: node scripts/site-audit-gate.mjs --selftest
+      - run: node scripts/site-audit-gate.mjs
       - uses: actions/upload-artifact@v7
         with: { name: dist, path: dist }
 

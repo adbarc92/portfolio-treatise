@@ -7,6 +7,11 @@
 /* ============ FRONT MATTER ============ */
 header.front{padding:7.5rem 0 5rem;max-width:var(--measure)}
 .epigraph{font-style:italic;font-size:1.02rem;color:var(--bone-muted);max-width:34ch;margin-bottom:4.5rem}
+/* After both defaults: equal specificity, so source order decides. */
+@media (max-width:640px){
+  header.front{padding:4rem 0 3rem}
+  .epigraph{margin-bottom:2.8rem}
+}
 .epigraph cite{display:block;font-style:normal;font-family:var(--mono);font-size:0.72rem;margin-top:.7rem;color:var(--bone-muted)}
 h1.thesis{
   font-size:clamp(2.1rem,5.2vw,3.35rem);
@@ -40,6 +45,21 @@ figcaption.plate-caption{
   display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;
 }
 figcaption .plate-no{color:var(--bone);letter-spacing:0.14em}
+
+.plate-details{margin-top:1rem;border-top:1px solid var(--plate-line-faint);padding-top:0.75rem}
+.plate-summary{
+  cursor:pointer;font-family:var(--mono);font-size:0.72rem;color:var(--bone-muted);
+  list-style-position:outside;padding:0.15rem 0;
+}
+.plate-summary:hover{color:var(--bone)}
+.plate-summary:focus-visible{outline:2px solid var(--verify);outline-offset:3px}
+.plate-table-wrap{overflow-x:auto;margin-top:0.9rem}
+.plate-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:0.72rem;line-height:1.65}
+.plate-table th,.plate-table td{
+  border:1px solid var(--plate-line-faint);padding:0.45rem 0.7rem;text-align:left;vertical-align:top;
+}
+.plate-table th{color:var(--bone);font-weight:500}
+.plate-table td{color:var(--bone-muted)}
 
 .plate-frame [data-draw]{stroke-dasharray:1;stroke-dashoffset:0}
 @media (prefers-reduced-motion:no-preference){

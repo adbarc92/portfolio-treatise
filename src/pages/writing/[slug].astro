@@ -3,10 +3,12 @@ import { getCollection, render } from "astro:content";
 import type { GetStaticPaths } from "astro";
 
 import Writing from "../../layouts/Writing.astro";
+import { claims } from "../../lib/claims";
 import { formatDate } from "../../lib/dates.mjs";
 import { isPublished } from "../../lib/drafts.mjs";
 import { CATEGORY_LABELS } from "../../lib/writing-index.mjs";
 import { assertNoReservedSlugs } from "../../lib/reserved-slugs.mjs";
+import { essayGraph } from "../../lib/seo.mjs";
 import { essayCard } from "../../lib/site.mjs";
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -27,9 +29,19 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const jsonLd = essayGraph({ post, claims });
 ---
 
-<Writing title={post.data.title} description={post.data.excerpt} ogType="article" image={essayCard(post.id)}>
+<Writing
+  title={post.data.title}
+  description={post.data.excerpt}
+  ogType="article"
+  image={essayCard(post.id)}
+  imageAlt={post.data.title}
+  publishedDate={post.data.date}
+  tags={post.data.tags}
+  jsonLd={jsonLd}
+>
   <article class="essay-page">
     <a class="back-link" href="/writing/">&larr; Writing</a>
 

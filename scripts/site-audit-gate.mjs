@@ -19,7 +19,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-import { SITE, canonicalPath } from "../src/lib/site.mjs";
+import { SITE, canonicalPath, essayCard } from "../src/lib/site.mjs";
 import { stripDate } from "../src/lib/slugs.mjs";
 
 const ORIGIN = SITE.origin;
@@ -126,6 +126,35 @@ export function readDraftSlugs(blogDir) {
     }
   }
   return drafts;
+}
+
+/** Normalized same-site URL paths named in a text/XML document; prose is ignored. */
+function collectSitePaths(doc) {
+  const paths = new Set();
+  const siteHost = new URL(ORIGIN).host;
+  // Absolute URLs, plus root-relative tokens such as "](/writing/slug)".
+  for (const [token] of decodeEntities(doc).matchAll(/(?:https?:\/\/|(?<![\w/.:<-])\/)[^\s<>()[\]"'`]+/gi)) {
+    let url;
+    try {
+      url = new URL(token, ORIGIN);
+    } catch {
+      continue;
+    }
+    if (url.host !== siteHost) continue;
+    let pathname = url.pathname;
+    try {
+      pathname = decodeURIComponent(pathname);
+    } catch {
+      // Malformed escape: compare the raw path.
+    }
+    paths.add(
+      pathname
+        .replace(/[.,;:!?*]+$/, "")
+        .replace(/(?:\/index)?\.html$/, "")
+        .replace(/\/+$/, ""),
+    );
+  }
+  return paths;
 }
 
 function countUnverifiedClaims(claimsFile) {
@@ -298,14 +327,18 @@ export function auditDist(distDir, { blogDir, claimsFile } = {}) {
   // 4. Draft slug leaks across emitted output
   const draftSlugs = readDraftSlugs(blogDir);
   if (draftSlugs.length > 0) {
-    const leakTargets = ["llms.txt", "writing/rss.xml", "writing/sitemap.xml", "sitemap-0.xml"];
+    const leakTargets = ["llms.txt", "writing/rss.xml", "writing/sitemap.xml", "sitemap-0.xml"]
+      .map((rel) => ({ rel, full: path.join(distDir, ...rel.split("/")) }))
+      .filter(({ full }) => existsSync(full))
+      .map(({ rel, full }) => ({ rel, paths: collectSitePaths(readFileSync(full, "utf8")) }));
     for (const slug of draftSlugs) {
       if (existsSync(path.join(distDir, "writing", slug, "index.html"))) {
         errors.push(`draft leak: built page dist/writing/${slug}/index.html`);
       }
-      for (const rel of leakTargets) {
-        const full = path.join(distDir, ...rel.split("/"));
-        if (existsSync(full) && readFileSync(full, "utf8").includes(slug)) {
+      // Whole paths, not substrings: a slug like "trust" is also an ordinary word.
+      const draftPaths = [`/writing/${slug}`, `/writing/blog/${slug}`, essayCard(slug)];
+      for (const { rel, paths } of leakTargets) {
+        if (draftPaths.some((p) => paths.has(p))) {
           errors.push(`draft leak: slug "${slug}" found in ${rel}`);
         }
       }
@@ -473,7 +506,6 @@ export function auditDist(distDir, { blogDir, claimsFile } = {}) {
         errors.push(`security: ${rel} insecure http:// link: ${href}`);
         continue;
       }
-      if (/^https:\/\//i.test(href)) continue;
 
       if (href.startsWith("#")) {
         const frag = href.slice(1);
@@ -481,9 +513,22 @@ export function auditDist(distDir, { blogDir, claimsFile } = {}) {
         continue;
       }
 
-      const [rawPath, frag] = href.split("#");
-      const resolvedPath = rawPath.startsWith("/") ? rawPath : path.posix.resolve(path.posix.dirname(route), rawPath);
-      const target = resolveDistFile(distDir, resolvedPath);
+      // Resolve as a browser would: the route's trailing slash is significant, and
+      // an absolute URL back to this origin is still an internal link.
+      let url;
+      try {
+        url = new URL(href, new URL(route, ORIGIN));
+      } catch {
+        errors.push(`link: ${rel} unparseable href ${href}`);
+        continue;
+      }
+      if (url.origin !== ORIGIN) {
+        if (url.protocol !== "https:") errors.push(`link: ${rel} unsupported scheme in href ${href}`);
+        continue;
+      }
+
+      const frag = href.split("#")[1];
+      const target = resolveDistFile(distDir, url.pathname);
       if (!target) {
         errors.push(`link: ${rel} broken internal href ${href}`);
       } else if (frag && target.endsWith(".html") && !idsByFile.get(target)?.has(frag)) {
@@ -501,16 +546,28 @@ export function auditDist(distDir, { blogDir, claimsFile } = {}) {
   };
 }
 
-/** Offline sabotage proof: every major check must fail red on planted defects. */
+/**
+ * Offline sabotage proof: every major check must fail red on planted defects,
+ * and the negative controls beside them must stay clean.
+ */
 export async function selftest() {
   const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
-  const dir = mkdtempSync(path.join(tmpdir(), "site-audit-canary-"));
+  const tmp = mkdtempSync(path.join(tmpdir(), "site-audit-canary-"));
+  const dir = path.join(tmp, "dist");
+  const blogDir = path.join(tmp, "blog");
   try {
     mkdirSync(path.join(dir, "writing"), { recursive: true });
+    mkdirSync(blogDir);
+    // One draft leaks by URL; the other's slug only appears as an ordinary word.
+    writeFileSync(path.join(blogDir, "2026-01-01-leaked.md"), "---\ntitle: Leaked\ndraft: true\n---\n");
+    writeFileSync(path.join(blogDir, "2026-01-02-trust.md"), "---\ntitle: Trust\ndraft: true\n---\n");
     writeFileSync(path.join(dir, "favicon.svg"), "<svg/>");
     writeFileSync(path.join(dir, "robots.txt"), "User-agent: *\nAllow: /\n");
-    writeFileSync(path.join(dir, "llms.txt"), `See ${ORIGIN}/missing-from-llms\n`);
+    writeFileSync(
+      path.join(dir, "llms.txt"),
+      `See ${ORIGIN}/missing-from-llms\n- [Leaked](${ORIGIN}/writing/leaked): How systems earn trust.\n`,
+    );
     writeFileSync(path.join(dir, "sitemap-index.xml"), "<sitemapindex/>");
     writeFileSync(path.join(dir, "writing", "sitemap.xml"), "<urlset/>");
     writeFileSync(
@@ -527,27 +584,51 @@ export async function selftest() {
       `<!doctype html><html lang="en"><head><title>T</title></head><body><script>console.log(1)</script></body></html>`,
     );
 
-    const { errors } = auditDist(dir);
+    // Links on a directory index route. "sibling" exists only at /writing/sibling,
+    // so dropping the route's trailing slash inverts both relative-link results.
+    const projects = path.join(dir, "writing", "projects");
+    for (const target of [path.join(projects, "hexy"), path.join(dir, "writing", "sibling")]) {
+      mkdirSync(target, { recursive: true });
+      writeFileSync(path.join(target, "index.html"), "<!doctype html><html></html>");
+    }
+    writeFileSync(
+      path.join(projects, "index.html"),
+      `<!doctype html><html><body><a href="hexy">ok</a><a href="sibling">bad</a><a href="${ORIGIN}/writing/projects/hexy">ok</a><a href="${ORIGIN}/writing/missing">bad</a></body></html>`,
+    );
+
+    const { errors } = auditDist(dir, { blogDir });
     const mustCatch = [
       "contrast:",
       "robots.txt missing sitemap-index.xml",
-      "llms.txt references missing path",
+      "llms.txt references missing path /missing-from-llms",
       "rss: guid drift",
       "duplicate <title>",
-      "json-ld:",
+      "json-ld: index.html invalid JSON",
       "zero-js:",
       "skipped heading level",
       "<nav> missing aria-label",
       "<svg> must be aria-hidden",
       "missing rel=\"noopener noreferrer\"",
       "broken internal href /missing",
+      "link: writing/projects/index.html broken internal href sibling",
+      `link: writing/projects/index.html broken internal href ${ORIGIN}/writing/missing`,
+      'draft leak: slug "leaked" found in llms.txt',
     ];
-    const problems = mustCatch
-      .filter((needle) => !errors.some((e) => e.includes(needle)))
-      .map((needle) => `canary did not trigger: ${needle}`);
-    return problems;
+    const mustNotCatch = [
+      "broken internal href hexy",
+      `broken internal href ${ORIGIN}/writing/projects/hexy`,
+      'draft leak: slug "trust"',
+    ];
+    return [
+      ...mustCatch
+        .filter((needle) => !errors.some((e) => e.includes(needle)))
+        .map((needle) => `canary did not trigger: ${needle}`),
+      ...mustNotCatch
+        .filter((needle) => errors.some((e) => e.includes(needle)))
+        .map((needle) => `false positive on negative control: ${needle}`),
+    ];
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(tmp, { recursive: true, force: true });
   }
 }
 
@@ -560,7 +641,7 @@ if (isMain && process.argv.includes("--selftest")) {
     for (const p of problems) console.error(`site audit gate SELFTEST FAILED: ${p}`);
     process.exit(1);
   }
-  console.log("site audit gate selftest passed: all 12 planted defect classes caught");
+  console.log("site audit gate selftest passed: all 15 planted defect classes caught, 3 negative controls clean");
   process.exit(0);
 } else if (isMain) {
   const root = fileURLToPath(new URL("..", import.meta.url));

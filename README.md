@@ -116,7 +116,8 @@ Zero-dependency offline audit over `dist/`. Verifies internal links and `#fragme
 favicon, OpenGraph and Twitter metadata, JSON-LD parsing and URL resolution, WCAG heading/landmark/
 label/contrast checks, zero client JS under `/writing/*`, discovery artifacts (`robots.txt`,
 `llms.txt`, sitemaps, pinned RSS guids), PNG metadata chunks, and zero draft/path leaks. `--selftest`
-plants 12 defect classes in a temp fixture and fails unless every check catches its canary.
+plants 15 defect classes and 3 valid look-alikes in a temp fixture, and fails unless every check
+catches its canary and leaves the look-alikes alone.
 
 ### External link gate: `scripts/link-gate.mjs`
 

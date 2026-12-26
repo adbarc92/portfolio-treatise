@@ -12,7 +12,7 @@ import {
   selftest,
 } from "./site-audit-gate.mjs";
 
-test("selftest catches all 12 planted defect classes", async () => {
+test("selftest catches all 15 planted defect classes and passes its negative controls", async () => {
   const problems = await selftest();
   assert.deepEqual(problems, []);
 });
@@ -60,10 +60,49 @@ test("auditDist fails closed on missing dir and catches leaked draft slugs", () 
     mkdirSync(blogDir, { recursive: true });
     writeFileSync(path.join(blogDir, "2026-10-02-secret-draft.md"), "---\ntitle: Secret\ndraft: true\n---\n");
     writeFileSync(path.join(distDir, "writing", "secret-draft", "index.html"), "<html></html>");
-    writeFileSync(path.join(distDir, "llms.txt"), "secret-draft");
+    writeFileSync(path.join(distDir, "llms.txt"), "- [Secret](https://alexanderdbarclay.com/writing/secret-draft): x");
     const res = auditDist(distDir, { blogDir });
     assert.ok(res.errors.some((e) => e.includes("draft leak: built page dist/writing/secret-draft/index.html")));
     assert.ok(res.errors.some((e) => e.includes("draft leak: slug \"secret-draft\" found in llms.txt")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("draft leak check matches URL paths, not prose or longer slugs", () => {
+  const origin = "https://alexanderdbarclay.com";
+  const dir = mkdtempSync(path.join(tmpdir(), "draft-paths-"));
+  const blogDir = path.join(dir, "blog");
+  const distDir = path.join(dir, "dist");
+  const leaks = (llms, sitemap, rss) => {
+    writeFileSync(path.join(distDir, "llms.txt"), llms);
+    writeFileSync(path.join(distDir, "writing", "sitemap.xml"), sitemap);
+    writeFileSync(path.join(distDir, "writing", "rss.xml"), rss);
+    return auditDist(distDir, { blogDir }).errors.filter((e) => e.startsWith("draft leak:"));
+  };
+  try {
+    mkdirSync(path.join(distDir, "writing"), { recursive: true });
+    mkdirSync(blogDir, { recursive: true });
+    writeFileSync(path.join(distDir, "index.html"), "<html></html>");
+    writeFileSync(path.join(blogDir, "2026-10-02-trust.md"), "---\ntitle: Trust\ndraft: true\n---\n");
+
+    assert.deepEqual(
+      leaks(
+        `- [Essay](${origin}/writing/essay): Systems earn trust; trust/evidence pairs.`,
+        `<urlset><url><loc>${origin}/writing/trust-and-evidence</loc></url><url><loc>${origin}/writing/projects/trust</loc></url></urlset>`,
+        "<rss><description>How systems earn trust.</description></rss>",
+      ),
+      [],
+    );
+
+    assert.deepEqual(
+      leaks(
+        "- [Trust](/writing/trust): draft",
+        `<urlset><url><loc>${origin}/writing/trust/</loc></url></urlset>`,
+        `<rss><guid isPermaLink="false">${origin}/writing/blog/trust</guid></rss>`,
+      ),
+      ["llms.txt", "writing/rss.xml", "writing/sitemap.xml"].map((rel) => `draft leak: slug "trust" found in ${rel}`),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

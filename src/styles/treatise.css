@@ -6,11 +6,12 @@
 
 /* ============ FRONT MATTER ============ */
 header.front{padding:7.5rem 0 5rem;max-width:var(--measure)}
+.epigraph{font-style:italic;font-size:1.02rem;color:var(--bone-muted);max-width:34ch;margin-bottom:4.5rem}
+/* After both defaults: equal specificity, so source order decides. */
 @media (max-width:640px){
   header.front{padding:4rem 0 3rem}
   .epigraph{margin-bottom:2.8rem}
 }
-.epigraph{font-style:italic;font-size:1.02rem;color:var(--bone-muted);max-width:34ch;margin-bottom:4.5rem}
 .epigraph cite{display:block;font-style:normal;font-family:var(--mono);font-size:0.72rem;margin-top:.7rem;color:var(--bone-muted)}
 h1.thesis{
   font-size:clamp(2.1rem,5.2vw,3.35rem);
